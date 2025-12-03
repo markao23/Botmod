@@ -1,4 +1,4 @@
-# 🤖 [Nome do Seu Bot]
+# 🤖 Modbot
 
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![JDA](https://img.shields.io/badge/JDA-5.0.0-blue?style=for-the-badge)
