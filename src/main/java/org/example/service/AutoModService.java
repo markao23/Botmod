@@ -13,6 +13,18 @@ public class AutoModService {
     private static final Map<String, String> cargoMuteMap = new HashMap<>();
     private static final Map<String, Boolean> antiLinkMap = new HashMap<>();
     private static final Map<String, Boolean> antiCapsMap = new HashMap<>();
+    private static final Map<String, UserSpamData> spamMap = new HashMap<>();
+    private static final int LIMITE_MENSAGENS = 5;
+    private static final long TEMPO_LIMITE_MS = 5000;
+    private static class UserSpamData {
+        long timestampPrimeiraMensagem;
+        int contagem;
+
+        public UserSpamData(long timestamp) {
+            this.timestampPrimeiraMensagem = timestamp;
+            this.contagem = 1;
+        }
+    }
 
     // --- GETTERS E SETTERS (Canal e Cargo) ---
 
@@ -60,8 +72,29 @@ public class AutoModService {
 
     // --- LÓGICA DE SPAM (Simplificada para exemplo) ---
     public static boolean isSpam(Member member) {
-        // Lógica simples: aqui você implementaria a contagem de mensagens
-        // Por enquanto retorna false para não travar
-        return false; 
+        if (member.getUser().isBot()) {
+            return false;
+        }
+
+        String guildid = member.getGuild().getId();
+        String userId = member.getId();
+        String key = guildid + ":" + userId;
+        long agora = System.currentTimeMillis();
+
+        if (spamMap.containsKey(key)) {
+            UserSpamData dados = spamMap.get(key);
+            if (agora - dados.timestampPrimeiraMensagem < TEMPO_LIMITE_MS) {
+                dados.contagem++;
+                if (dados.contagem > LIMITE_MENSAGENS) {
+                    return true;
+                }
+            } else {
+                dados.timestampPrimeiraMensagem = agora;
+                dados.contagem = 1;
+            }
+        } else {
+            spamMap.put(key, new UserSpamData(agora));
+        }
+        return false;
     }
 }
